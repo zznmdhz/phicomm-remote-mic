@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fa">
+<title>斐讯 N1 · 遥控器按键映射</title>
+<link rel="stylesheet" href="/visual/studio.css">
+<script src="/visual/studio.js" defer></script>
+</head>
+<body class="reference-light">
+<main class="reference-layout" id="mapping-layout">
+  <div class="reference-intro">
+    <h1>斐讯 N1</h1><p>遥控器按键映射</p>
+    <span class="intro-rule" aria-hidden="true"></span>
+    <div class="connection" id="connection" role="status"><span class="connection-dot"></span><span id="connection-label">检查连接中</span></div>
+    <button class="text-button browse-keys" id="other-keys" type="button" aria-haspopup="dialog">查看所有按键 <span aria-hidden="true">›</span></button>
+    <span id="stats" class="key-stats">读取按键中</span>
+    <button class="text-button browse-keys" id="hermes-mode" type="button" hidden aria-pressed="false">启用 Hermes 模式</button>
+    <span id="hermes-detail" class="key-stats" hidden></span>
+  </div>
+  <section class="device-view" aria-label="遥控器正面，点击选择实体按键">
+    <div class="device-halo" aria-hidden="true"></div>
+    <div id="remote" class="remote" aria-label="遥控器按键位置示意图"><img src="/visual/remote-front.svg" alt="斐讯 N1 遥控器按键位置示意图" width="269" height="950" draggable="false"></div>
+  </section>
+  <section class="mapping-card" id="mapping-card" aria-labelledby="key-name">
+    <header class="mapping-head">
+      <div class="selected-glyph" aria-hidden="true" id="selected-glyph"></div>
+      <div class="key-heading-light"><p id="key-group">方向环</p><h2 id="key-name">方向上</h2></div>
+      <div class="key-meta"><span>按键：<strong id="source-name">—</strong></span><small id="source-quality">正在读取</small></div>
+    </header>
+    <div class="mapping-fields">
+      <div class="mapping-row">
+        <span class="row-label">当前输出</span>
+        <div class="value-field output-field"><span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h1m3.5 0h1m3.5 0h1M8 14h8"/></svg></span><strong id="output-name">—</strong><small id="output-quality">正在读取</small></div>
+      </div>
+      <div class="mapping-row">
+        <span class="row-label" id="target-label">映射到</span>
+        <div class="select-wrap"><select id="target" hidden disabled><option value="">保持原始行为</option></select><button id="target-trigger" class="key-picker-trigger" type="button" aria-labelledby="target-label target-caption" aria-haspopup="dialog" aria-controls="target-picker" aria-expanded="false" disabled><span id="target-caption">保持原始行为</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+      <p class="hint" id="hint">等待 Mini 读取遥控器。</p>
+    </div>
+    <div class="mapping-actions">
+      <button id="reset-one" type="button" class="neutral restore-button" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-5l2 2m0 0V4m0 4h-4m4 5a8 8 0 0 1-14 5l-2-2m0 0v4m0-4h4"/></svg>还原</button>
+      <div class="save-group"><button id="cancel-changes" type="button" class="neutral" disabled>取消</button><button type="button" id="save" class="solid" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>保存</button></div>
+    </div>
+    <div class="mapping-foot"><button type="button" id="learn" class="text-button" disabled>识别实体键</button><span>仅在这台 Mac 生效</span></div>
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+  </section>
+  <svg class="selection-line" id="selection-line" aria-hidden="true" focusable="false"><path class="line-soft" id="selection-soft"/><path class="line-main" id="selection-path"/><circle id="selection-dot" r="2.5"/></svg>
+</main>
+<div popover="auto" id="target-picker" class="key-picker" role="dialog" aria-label="选择映射按键">
+  <div class="picker-search"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.5"/><path d="m12 12 4 4"/></svg><input id="picker-query" type="search" placeholder="搜索按键，比如 Esc" aria-label="搜索按键" autocomplete="off"></div>
+  <div class="picker-scroll" id="picker-choices"></div>
+</div>
+<dialog id="key-dialog" aria-labelledby="dialog-title">
+  <header><h2 id="dialog-title">所有按键</h2><button class="neutral close" aria-label="关闭" id="close-keys" type="button">×</button></header>
+  <div class="key-grid" id="key-grid" aria-label="选择按键"></div>
+  <div id="extra-form"><label for="extra-name">识别未列出的实体键</label><div class="extra-actions"><input id="extra-name" maxlength="30" placeholder="输入按键名称" autocomplete="off"><button class="neutral" id="add-key" type="button">开始识别</button></div></div>
+  <footer><button id="reset-all" type="button" class="text-button" disabled>所有按键恢复默认</button></footer>
+</dialog>
+</body>
+</html>

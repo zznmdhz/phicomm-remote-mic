@@ -34,3 +34,7 @@ app/kill2.txt
 
 # macOS app bundle（由 launch_mic.sh + osacompile 生成，不入库）
 *.app
+
+# Local build output from the optional macOS key mapper
+/mac/mapper/learn
+/mac/mapper/remote-watch

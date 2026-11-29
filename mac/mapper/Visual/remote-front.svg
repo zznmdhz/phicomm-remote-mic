@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="269" height="950" viewBox="0 0 269 950">
+ <title>N1 remote key positions (schematic)</title>
+ <rect x="13" y="10" width="243" height="930" rx="70" fill="#262b34" stroke="#444c59" stroke-width="4"/>
+ <circle cx="133" cy="91" r="4" fill="#9aa6b6"/>
+ <g fill="#161b23" stroke="#505a68" stroke-width="2">
+  <circle cx="58" cy="141" r="29"/><circle cx="209" cy="141" r="29"/>
+  <circle cx="134" cy="292" r="107"/><circle cx="134" cy="292" r="55" fill="#343d4c"/>
+  <circle cx="56" cy="454" r="29"/><circle cx="132" cy="454" r="29"/><circle cx="210" cy="454" r="29"/>
+  <circle cx="56" cy="540" r="29"/><circle cx="132" cy="540" r="29"/><circle cx="210" cy="540" r="29"/>
+ </g>
+ <g fill="#e4ecf5" font-family="system-ui,sans-serif" font-size="23" text-anchor="middle">
+  <text x="58" y="149">⏻</text><text x="209" y="149" font-size="19">TV</text><text x="134" y="300">OK</text>
+  <text x="56" y="462">↶</text><text x="210" y="462">+</text><text x="56" y="548">⌂</text><text x="132" y="548">≡</text><text x="210" y="548">−</text>
+ </g>
+ <g stroke="#e4ecf5" stroke-width="2.5" fill="none" stroke-linecap="round">
+  <rect x="127" y="442" width="10" height="18" rx="5"/><path d="M123 453v3a9 9 0 0 0 18 0v-3m-9 12v5m-4 0h8"/>
+ </g>
+</svg>

@@ -505,6 +505,7 @@ class RemoteMic:
 
     def _linkage_loop(self, gen):
         speaking = False
+        released_packet = -1.0
         log("[link] 循环开始 gen=%d" % gen)
         while not self.linkage_stop.is_set() and gen == self.linkage_gen:
             audio = self.audio
@@ -512,21 +513,27 @@ class RemoteMic:
                 if speaking:                                    # 音频管线没了：立刻松手
                     release_hotkey(self.hotkey, owner="link")
                     speaking = False
+                released_packet = -1.0
                 time.sleep(0.2)
                 continue
             got = audio.speech_event.wait(timeout=0.15)
             if got:
                 audio.speech_event.clear()
-                if not speaking:
-                    if press_hotkey(self.hotkey, owner="link"):   # 开口就按住听写键
-                        speaking = True
+            if self.linkage_stop.is_set() and not speaking:
+                break
+            now = time.monotonic()
+            packet = audio.last_packet
+            if not speaking and got and packet > released_packet and now - packet < 0.5:
+                speaking = press_hotkey(self.hotkey, owner="link")
             if speaking:
-                now = time.monotonic()
-                # 三层兜底，任一层满足就松手：绝不能把 Shift 卡在按下状态
-                idle_for = now - audio.last_packet                  # 连音频包都不来了
-                quiet_for = now - max(audio.last_voice, audio.last_packet)  # 有包但静音
-                if idle_for >= 0.5 or quiet_for >= 0.7:
-                    release_hotkey(self.hotkey, owner="link")     # 说完了
+                # A recent hardware F5 repeat indicates the voice key is still
+                # held. Keep the usual release latency and a hard gap cap.
+                held = 0 <= now - _last_f5_repeat < 0.25
+                gap = now - packet
+                if gap >= (1.2 if held else 0.5):
+                    release_hotkey(self.hotkey, owner="link")
+                    log("[link] packet-gap release idle=%.3fs f5_repeat=%s" % (gap, held))
+                    released_packet = packet
                     speaking = False
         if speaking:
             release_hotkey(self.hotkey, owner="link")
@@ -664,9 +671,11 @@ def tap_hotkey(keycode, hold=0.35):
 # ---------------------------------------------------------------- 按键守卫
 # 遥控器的语音键在系统里同时是一只 HID 键盘键：按住时会以 ~12 次/秒自动重复 F5。
 # 这些 keyDown 会被听写工具当成"你在打字"，于是它把合成出来的 RShift 判为卡键并清掉，
-# 长按录音于是只维持几百毫秒。这里在会话层把这些事件吞掉（只在遥控器连着的时候有意义）。
+# 长按录音于是只维持几百毫秒。仅拦截自动连发；正常的 F5 按下和松开必须
+# 保留，否则监听 F5 + 右 Shift 的输入法无法收到完整组合键。
 SWALLOW_KEYCODES = {96}          # 96 = F5，斐讯遥控器语音键的键码
 _guard_stat = {"dropped": 0}
+_last_f5_repeat = float('-inf')
 
 
 def start_key_guard(enabled=True):
@@ -680,6 +689,7 @@ def start_key_guard(enabled=True):
         return None
 
     def cb(proxy, etype, event, refcon):
+        global _last_f5_repeat
         try:
             if etype == Quartz.kCGEventTapDisabledByTimeout:
                 Quartz.CGEventTapEnable(refcon, True)
@@ -687,7 +697,11 @@ def start_key_guard(enabled=True):
             if etype in (Quartz.kCGEventKeyDown, Quartz.kCGEventKeyUp):
                 kc = Quartz.CGEventGetIntegerValueField(event, Quartz.kCGKeyboardEventKeycode)
                 pid = Quartz.CGEventGetIntegerValueField(event, Quartz.kCGEventSourceUnixProcessID)
-                if kc in SWALLOW_KEYCODES and pid == 0:      # pid=0 才是真硬件
+                if kc in SWALLOW_KEYCODES and pid == 0 and etype == Quartz.kCGEventKeyUp:
+                    _last_f5_repeat = float('-inf')
+                if (kc in SWALLOW_KEYCODES and pid == 0 and etype == Quartz.kCGEventKeyDown and
+                        Quartz.CGEventGetIntegerValueField(event, Quartz.kCGKeyboardEventAutorepeat)):
+                    _last_f5_repeat = time.monotonic()
                     _guard_stat["dropped"] += 1
                     n = _guard_stat["dropped"]
                     if n in (1, 30) or n % 100 == 0:
@@ -711,7 +725,7 @@ def start_key_guard(enabled=True):
         Quartz.CFRunLoopRun()
 
     threading.Thread(target=run, daemon=True).start()
-    log("[guard] 已启用：拦截遥控器语音键的 F5 连发")
+    log("[guard] 已启用：仅拦截 F5 自动重复，保留按下和松开；听写短缺包保护已启用")
     return tap
 
 
