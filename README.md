@@ -1,6 +1,23 @@
-# phicomm-remote-mic
+# phicomm-remote-mic (`v3.0.0`)
 
-把斐讯 N1 / DB1-R 蓝牙语音遥控器变成 Windows / macOS 无线麦克风，喂给 AI 应用（Codex / Claude / 微信语音输入、闪电说、系统听写等）——不用买麦克风，也不需要 N1 盒子或官方 App。
+把斐讯 N1 / DB1-R 蓝牙语音遥控器变成 Windows / macOS 无线麦克风与全键自定义控制中心，喂给 AI 应用（Codex / Claude / 微信语音输入、闪电说、系统听写等）——不用买麦克风，也不需要 N1 盒子或官方 App。
+
+> **🆕 `v3.0.0` 原生 macOS SwiftUI 重构版已合入 [`mac-swift/`](mac-swift/)！**
+> 纯 Swift 6 + SwiftUI / AppKit / CoreBluetooth / CoreAudio / IOKit HID 原生实现（零 Python、零外部 HID 子进程），支持全部 12 颗按键短按/长按/双击/连发与多应用方案、实时 VU 与 5 秒回放、6 项权限诊断；菜单栏后台常驻内存由 ~130 MB 降至 **~18–21 MB / 0.0% CPU**。同时附带 Hermes 联动插件 [`plugins/hermes/n1-remote-draft/plugin.js`](plugins/hermes/n1-remote-draft/plugin.js)。详细变更见 [CHANGELOG.md](CHANGELOG.md)。
+
+### macOS 原生 Swift 版快速构建（`mac-swift/`）
+
+需要 macOS 14+、Swift 6（Command Line Tools 或 Xcode）、`BlackHole 2ch` 与 `ffmpeg`：
+
+```bash
+cd mac-swift
+swift test
+swift build -c release
+```
+
+数据与日志默认存放在 `~/Library/Application Support/PhicommRemoteMic`（可通过 `N1_RUNTIME_ROOT`、`N1_DATA_DIR`、`N1_LOG_DIR`、`N1_FFMPEG` 覆盖）。旧版 Python 实现保留在 `mac/` 与 `app/`（Windows）。
+
+---
 
 ## 效果
 
